@@ -50,10 +50,8 @@ const PROFIT_ROWS = new Set(["GOP (gross operating profit)", "EBITDA", "Net prof
 
 export default async function PnlPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ year?: string }> }) {
   const { key } = await params;
-  if (!keyMatches(decodeURIComponent(key))) notFound();
-
   const settings = await getPnlSettings();
-  if (!settings.enabled) notFound();
+  if (!settings.enabled || !keyMatches(decodeURIComponent(key), settings.secretPath)) notFound();
 
   if (settings.username && settings.passwordHash) {
     const token = (await cookies()).get(PNL_COOKIE)?.value;
