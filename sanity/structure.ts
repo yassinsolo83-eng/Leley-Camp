@@ -55,4 +55,11 @@ export const structure: StructureResolver = (S) =>
       singleton(S, "siteSettings", "Site settings"),
       singleton(S, "interfaceText", "Interface text"),
       singleton(S, "visitorCounter", "Visitor counter"),
+      S.divider(),
+      S.listItem().title("Finance (P&L)").id("finance").child(
+        S.list().title("Finance (P&L)").items([
+          singleton(S, "pnlSettings", "P&L settings"),
+          S.documentTypeListItem("pnlYear").title("P&L years"),
+        ])
+      ),
     ]);
