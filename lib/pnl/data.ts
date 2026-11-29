@@ -3,6 +3,7 @@ import { demoMonths, zeroMonth, type MonthInput } from "./compute";
 
 export type PnlSettings = {
   enabled: boolean;
+  secretPath?: string;
   title: string;
   currency: string;
   cabins: number;
