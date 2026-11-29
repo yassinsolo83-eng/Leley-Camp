@@ -11,6 +11,9 @@ export const pnlSettings = defineType({
   fields: [
     defineField({ name: "enabled", title: "Page is on", type: "boolean", initialValue: true,
       description: "Turn this off and the P&L page disappears completely (shows 'not found')." }),
+    defineField({ name: "secretPath", title: "Secret link part", type: "string",
+      description: "The page lives at /pnl/<this text>. Use 25+ random letters and digits (no spaces or slashes). Empty = page is off (not found). Anyone who can read this dataset can read this text, so it is a hiding layer, not a lock. Set a username and password below for real protection.",
+      validation: (r) => r.regex(/^[A-Za-z0-9_-]{20,}$/, { name: "letters, digits, - or _ (20+ characters)" }) }),
     defineField({ name: "title", title: "Page title", type: "string", initialValue: "Leley Camp P&L" }),
     defineField({ name: "currency", title: "Currency", type: "string", initialValue: "EGP" }),
     defineField({ name: "cabins", title: "Number of cabins", type: "number", initialValue: 12, validation: (r) => r.required().min(1).integer() }),
