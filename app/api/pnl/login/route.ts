@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const settings = await getPnlSettings();
   const gateOn = Boolean(settings.username && settings.passwordHash);
-  if (!settings.enabled || !gateOn || !keyMatches(String(body.key ?? ""))) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!settings.enabled || !gateOn || !keyMatches(String(body.key ?? ""), settings.secretPath)) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const userOk = String(body.username ?? "").trim().toLowerCase() === String(settings.username).trim().toLowerCase();
   const passOk = verifyPassword(String(body.password ?? ""), settings.passwordHash); // always run, so timing doesn't reveal the username
