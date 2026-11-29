@@ -12,12 +12,14 @@ import { visitorCounter } from "./visitorCounter";
 import { blockedDate } from "./blockedDate";
 import { offer } from "./offer";
 import { menu, menuSection, menuItem } from "./menu";
+import { pnlSettings, pnlMonth, pnlYear } from "./pnl";
 
 export const schemaTypes = [
   localeString, localeText, sectionHeading, pageHeader, legalSection,
   siteSettings, homePage, pages, legalPages, interfaceText, visitorCounter,
   cabin, activity, pricePlan, review, inquiry, promoCode, customer, blockedDate, offer,
   menu, menuSection, menuItem,
+  pnlSettings, pnlMonth, pnlYear,
 ];
 
-export const SINGLETONS = ["siteSettings", "homePage", "pages", "legalPages", "interfaceText", "visitorCounter", "menu"];
+export const SINGLETONS = ["siteSettings", "homePage", "pages", "legalPages", "interfaceText", "visitorCounter", "menu", "pnlSettings"];
