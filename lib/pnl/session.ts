@@ -6,8 +6,8 @@ import crypto from "crypto";
 export const PNL_COOKIE = "leley_pnl";
 
 function secret(): string {
-  const s = process.env.PNL_SESSION_SECRET || process.env.AUTH_SESSION_SECRET;
-  if (!s) throw new Error("PNL_SESSION_SECRET is not set - add it in the project's environment variables.");
+  const s = process.env.AUTH_SESSION_SECRET; // already set for the customer login
+  if (!s) throw new Error("AUTH_SESSION_SECRET is not set.");
   return s;
 }
 
@@ -36,10 +36,9 @@ export function verifyPnlToken(token: string | undefined, passwordHash: string):
   }
 }
 
-export function keyMatches(given: string): boolean {
-  const key = process.env.PNL_PATH;
-  if (!key) return false;
+export function keyMatches(given: string, stored: string | undefined): boolean {
+  if (!stored || stored.length < 20) return false;
   const a = Buffer.from(given);
-  const b = Buffer.from(key);
+  const b = Buffer.from(stored);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
