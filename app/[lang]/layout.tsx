@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import type { Viewport } from "next";
+import { Aref_Ruqaa, Fraunces, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { LOCALES, isLocale, localePath, otherLocale } from "@/lib/i18n";
 import { getContext, visibleOffers } from "@/lib/data";
 import { promoOffers } from "@/lib/offers";
@@ -13,6 +14,11 @@ import FloatingActions from "@/components/FloatingActions";
 import SocialSidebar from "@/components/SocialSidebar";
 import OfferPromo from "@/components/OfferPromo";
 import "../globals.css";
+
+// Fonts are self-hosted by Next at build time (no render-blocking request to Google Fonts).
+const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--font-fraunces", display: "swap" });
+const arefRuqaa = Aref_Ruqaa({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-aref", display: "swap" });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 
 export const viewport: Viewport = { themeColor: "#0F3A4A" };
 
@@ -31,7 +37,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const gaId = ctx.settings?.gaId?.trim().replace(/[^A-Z0-9-]/gi, "");
 
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${fraunces.variable} ${arefRuqaa.variable} ${plexArabic.variable}`}>
       <body>
         {/* The first home-page view of each session plays the intro overlay (components/IntroWeave.tsx),
             where the rug weaves in and the panel lifts to reveal the hero. */}

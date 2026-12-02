@@ -29,9 +29,17 @@ type Props = {
 // The home page plays the rug intro first (components/IntroWeave.tsx), so wait for it to lift.
 const HOME_DELAY = 1700;
 const PAGE_DELAY = 400;
+const SEEN_KEY = "leley_offer_seen";
+
+function popupSeen() {
+  try { return sessionStorage.getItem(SEEN_KEY) === "1"; } catch { return false; }
+}
+function markPopupSeen() {
+  try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* storage blocked */ }
+}
 
 /**
- * Offer pop-up on every page load / refresh, then a moving bar at the top of the site
+ * Offer pop-up once per browser session (first page of a visit), then a moving bar at the top of the site
  * once the pop-up is closed. Both lead to the Offers page.
  */
 export default function OfferPromo({ offers, offersHref, homeHref, badge, viewLabel, closeLabel }: Props) {
@@ -46,8 +54,9 @@ export default function OfferPromo({ offers, offersHref, homeHref, badge, viewLa
 
   useEffect(() => {
     if (stage !== "pending") return;
+    if (popupSeen()) { setStage("closed"); return; }
     const isHome = pathname === homeHref || pathname === `${homeHref}/`;
-    const t = setTimeout(() => setStage("open"), isHome ? HOME_DELAY : PAGE_DELAY);
+    const t = setTimeout(() => { markPopupSeen(); setStage("open"); }, isHome ? HOME_DELAY : PAGE_DELAY);
     return () => clearTimeout(t);
     // Only on the first load — moving between pages doesn't bring the pop-up back.
     // eslint-disable-next-line react-hooks/exhaustive-deps

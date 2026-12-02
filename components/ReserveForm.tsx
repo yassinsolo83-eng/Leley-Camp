@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { formatNumber, whatsappLink, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/sanity/types";
-import { COUNTRIES, DEFAULT_COUNTRY, flagEmoji, splitPhone } from "@/lib/countries";
+import { COUNTRIES, DEFAULT_COUNTRY, splitPhone } from "@/lib/countries";
 import { guestStatusLabel } from "@/lib/booking";
 import { CHOOSE_PLAN_EVENT } from "./PricePlans";
 import { WhatsAppIcon } from "./icons";
 import AvailabilityCalendar from "./AvailabilityCalendar";
+import DateField from "./DateField";
 
 type BlockedRange = { from?: string; to?: string };
 type Option = { value: string; label: string; slug?: string; priceEgyptian?: number; priceForeigner?: number; currency?: string; unit?: string; guestsIncluded?: number; blockedDates?: BlockedRange[] };
@@ -467,7 +468,7 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
               >
                 {COUNTRIES.map((c) => (
                   <option key={c.iso} value={c.dial}>
-                    {flagEmoji(c.iso)} {c.dial} {c.name}
+                    {c.dial} {c.name}
                   </option>
                 ))}
               </select>
@@ -476,11 +477,21 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
           </div>
           <div className={cls("checkIn")}>
             <label htmlFor="r-in">{dict.formCheckIn}</label>
-            <input id="r-in" type="date" min={today()} value={fields.checkIn} onChange={set("checkIn")} required />
+            <DateField
+              id="r-in" value={fields.checkIn} min={today()} placeholder={dict.formCheckIn} lang={lang}
+              blockedDates={cabins.find((c) => c.value === fields.cabin)?.blockedDates}
+              prevLabel={dict.availabilityPrevMonth} nextLabel={dict.availabilityNextMonth}
+              onChange={(iso) => { setFields((f) => ({ ...f, checkIn: iso, checkOut: f.checkOut && f.checkOut <= iso ? "" : f.checkOut })); setInvalid((l) => l.filter((k) => k !== "checkIn")); }}
+            />
           </div>
           <div className={cls("checkOut")}>
             <label htmlFor="r-out">{dict.formCheckOut}</label>
-            <input id="r-out" type="date" min={fields.checkIn || today()} value={fields.checkOut} onChange={set("checkOut")} required />
+            <DateField
+              id="r-out" value={fields.checkOut} min={fields.checkIn || today()} placeholder={dict.formCheckOut} lang={lang}
+              blockedDates={cabins.find((c) => c.value === fields.cabin)?.blockedDates}
+              prevLabel={dict.availabilityPrevMonth} nextLabel={dict.availabilityNextMonth}
+              onChange={(iso) => { setFields((f) => ({ ...f, checkOut: iso })); setInvalid((l) => l.filter((k) => k !== "checkOut")); }}
+            />
           </div>
           <div className={cls("guests")}>
             <label htmlFor="r-guests">{dict.formGuests}</label>

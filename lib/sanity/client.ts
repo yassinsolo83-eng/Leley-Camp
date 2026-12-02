@@ -5,7 +5,8 @@ import { apiVersion, dataset, projectId, isSanityConfigured } from "./env";
 // (a Viewer token) is preferred; the existing write token is used until one is added.
 const readToken = process.env.SANITY_API_READ_TOKEN || process.env.SANITY_API_WRITE_TOKEN;
 
-export const client = createClient({ projectId, dataset, apiVersion, useCdn: false, token: readToken });
+// perspective "published": a token can also read drafts, which must never show on the live site.
+export const client = createClient({ projectId, dataset, apiVersion, useCdn: false, token: readToken, perspective: "published" });
 
 /** Server-only client that can create documents (inquiries, starter content). */
 export function writeClient() {
