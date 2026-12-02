@@ -22,4 +22,4 @@ export const schemaTypes = [
   pnlSettings, pnlMonth, pnlYear,
 ];
 
-export const SINGLETONS = ["siteSettings", "homePage", "pages", "legalPages", "interfaceText", "visitorCounter", "menu", "pnlSettings"];
+export const SINGLETONS = ["siteSettings", "homePage", "pages", "legalPages", "interfaceText", "visitorCounter", "menu"];

@@ -19,6 +19,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip the Studio, the hidden P&L page, the bookings admin, API routes, Next internals and any file with an extension.
-  matcher: ["/((?!api|studio|pnl|admin|_next|.*\\..*).*)"],
+  // Skip the Studio, the bookings admin, API routes, Next internals and any file with an extension.
+  matcher: ["/((?!api|studio|admin|_next|.*\\..*).*)"],
 };
