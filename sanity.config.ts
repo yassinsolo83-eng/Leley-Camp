@@ -7,6 +7,7 @@ import { apiVersion, dataset, projectId } from "./lib/sanity/env";
 import { schemaTypes, SINGLETONS } from "./sanity/schemaTypes";
 import { structure } from "./sanity/structure";
 import { loadMenuAction } from "./sanity/components/loadMenuAction";
+import { BookingsTool } from "./sanity/components/BookingsTool";
 
 export default defineConfig({
   name: "leley-camp",
@@ -15,6 +16,7 @@ export default defineConfig({
   projectId,
   dataset,
   plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
+  tools: (prev) => [...prev, { name: "bookings", title: "Bookings", component: BookingsTool }],
   schema: {
     types: schemaTypes,
     // Singletons can't be created from the "+" menu.
