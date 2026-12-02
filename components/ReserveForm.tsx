@@ -478,7 +478,7 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
           <div className={cls("checkIn")}>
             <label htmlFor="r-in">{dict.formCheckIn}</label>
             <DateField
-              id="r-in" value={fields.checkIn} min={today()} placeholder={dict.formCheckIn} lang={lang}
+              id="r-in" align="end" value={fields.checkIn} min={today()} placeholder={dict.formCheckIn} lang={lang}
               blockedDates={cabins.find((c) => c.value === fields.cabin)?.blockedDates}
               prevLabel={dict.availabilityPrevMonth} nextLabel={dict.availabilityNextMonth}
               onChange={(iso) => { setFields((f) => ({ ...f, checkIn: iso, checkOut: f.checkOut && f.checkOut <= iso ? "" : f.checkOut })); setInvalid((l) => l.filter((k) => k !== "checkIn")); }}

@@ -14,6 +14,7 @@ type Props = {
   blockedDates?: Range[];
   prevLabel: string;
   nextLabel: string;
+  align?: "start" | "end"; // which edge of the field the pop-up lines up with
   onChange: (iso: string) => void;
 };
 
@@ -30,7 +31,7 @@ function fromISO(iso: string) {
 
 /** A date field that opens the same month grid the availability calendar uses, instead of the
  * browser's native picker. The value stays a plain YYYY-MM-DD string. */
-export default function DateField({ id, value, min, placeholder, lang, blockedDates = [], prevLabel, nextLabel, onChange }: Props) {
+export default function DateField({ id, value, min, placeholder, lang, blockedDates = [], prevLabel, nextLabel, align = "start", onChange }: Props) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const minDate = useMemo(() => fromISO(min), [min]);
@@ -83,7 +84,7 @@ export default function DateField({ id, value, min, placeholder, lang, blockedDa
         {label || placeholder}
       </button>
       {open && (
-        <div className="date-field-pop availability-calendar" role="dialog">
+        <div className={`date-field-pop availability-calendar${align === "end" ? " align-end" : ""}`} role="dialog">
           <div className="availability-head">
             <button type="button" aria-label={prevLabel} disabled={!canGoBack}
               onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}>‹</button>

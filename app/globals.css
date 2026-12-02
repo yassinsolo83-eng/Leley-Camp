@@ -729,6 +729,7 @@ body:has(.menu-cartbar) .fab { bottom: 92px; }
 .date-field-btn:focus-visible, .date-field-btn[aria-expanded="true"] { outline: none; border-color: var(--reef); background: var(--white); }
 .field.invalid .date-field-btn { border-color: var(--carpet); }
 .date-field-pop { position: absolute; z-index: 60; top: calc(100% + 6px); inset-inline-start: 0; width: min(320px, calc(100vw - 48px)); box-shadow: 0 12px 30px rgba(11, 46, 59, 0.22); background: var(--white); }
+.date-field-pop.align-end { inset-inline-start: auto; inset-inline-end: 0; }
 .date-day { font: inherit; font-size: 0.9rem; border: none; background: none; cursor: pointer; min-height: 38px; }
 .date-day:hover:not(:disabled) { background: rgba(31, 143, 152, 0.14); }
 .date-day:disabled { opacity: 0.3; cursor: default; }
