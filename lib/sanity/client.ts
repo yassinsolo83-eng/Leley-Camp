@@ -1,7 +1,11 @@
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId, isSanityConfigured } from "./env";
 
-export const client = createClient({ projectId, dataset, apiVersion, useCdn: false });
+// Server-only. The dataset is private, so reads need a token too. SANITY_API_READ_TOKEN
+// (a Viewer token) is preferred; the existing write token is used until one is added.
+const readToken = process.env.SANITY_API_READ_TOKEN || process.env.SANITY_API_WRITE_TOKEN;
+
+export const client = createClient({ projectId, dataset, apiVersion, useCdn: false, token: readToken });
 
 /** Server-only client that can create documents (inquiries, starter content). */
 export function writeClient() {
