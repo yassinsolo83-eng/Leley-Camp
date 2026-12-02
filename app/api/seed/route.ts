@@ -1,5 +1,7 @@
 import { revalidateTag } from "next/cache";
+import crypto from "crypto";
 import { writeClient, CACHE_TAG } from "@/lib/sanity/client";
+import { allow, MINUTE } from "@/lib/guard";
 
 // One-time import of the starter content file into Sanity.
 // Open /api/seed in the browser, enter SEED_SECRET, choose the JSON file, press Import.
@@ -34,11 +36,15 @@ export async function GET() {
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 export async function POST(request: Request) {
+  if (!allow(request, "seed", 5, 10 * MINUTE)) return page(`<p class="err">Too many attempts. Try again in a few minutes.</p>`);
+
   const secret = process.env.SEED_SECRET;
   if (!secret) return page(`<p class="err">SEED_SECRET is not set in Vercel → Settings → Environment Variables.</p>`);
 
   const form = await request.formData();
-  if (form.get("secret") !== secret) return page(`<p class="err">Wrong seed secret.</p><p><a href="/api/seed">Try again</a></p>`);
+  const given = Buffer.from(String(form.get("secret") ?? ""));
+  const expected = Buffer.from(secret);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return page(`<p class="err">Wrong seed secret.</p><p><a href="/api/seed">Try again</a></p>`);
 
   const client = writeClient();
   if (!client) return page(`<p class="err">SANITY_API_WRITE_TOKEN is not set.</p>`);

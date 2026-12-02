@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { client as readClient, writeClient } from "@/lib/sanity/client";
 import { sessionFromRequest } from "@/lib/auth";
 import { ACTIVE_STATUSES } from "@/lib/booking";
+import { allow, sameOrigin, HOUR } from "@/lib/guard";
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!allow(request, "inquiry", 8, HOUR)) return NextResponse.json({ error: "too_many" }, { status: 429 });
+
   // Signing in is the preferred path (status tracking, no duplicate requests) and the
   // customer this belongs to then comes from the session, never the request body. But
   // a guest who skips sign-in (or hits a login problem) can still send the same form —

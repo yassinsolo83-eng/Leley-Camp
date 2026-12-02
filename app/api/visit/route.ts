@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { client, writeClient } from "@/lib/sanity/client";
+import { allow, sameOrigin, HOUR } from "@/lib/guard";
 
 const ID = "visitorCounter";
 type Counter = { count?: number; showOnSite?: boolean } | null;
@@ -17,7 +18,9 @@ export async function GET() {
 }
 
 // POST: add one (first visit from this browser) and return the new number.
-export async function POST() {
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!allow(request, "visit", 5, HOUR)) return NextResponse.json({ error: "too_many" }, { status: 429 });
   const sanity = writeClient();
   if (!sanity) return NextResponse.json({ error: "not_configured" }, { status: 500 });
   try {

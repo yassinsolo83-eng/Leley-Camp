@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createLoginToken } from "@/lib/auth";
 import { sendLoginEmail } from "@/lib/mailer";
+import { allow, sameOrigin, HOUR } from "@/lib/guard";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -8,6 +9,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // No account/password is created here — the customer record only gets made (or
 // matched) once that link is actually clicked, in /api/auth/verify.
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!allow(request, "request-login", 5, HOUR)) return NextResponse.json({ error: "too_many" }, { status: 429 });
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -20,6 +24,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_email" }, { status: 400 });
   }
   const lang = body.lang === "ar" ? "ar" : "en";
+  // At most 3 emails per address per hour, so the form cannot be used to flood someone's inbox.
+  if (!allow(request, "request-login-email", 3, HOUR, email)) return NextResponse.json({ error: "too_many" }, { status: 429 });
 
   let token: string;
   try {

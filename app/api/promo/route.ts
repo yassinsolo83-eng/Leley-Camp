@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { client } from "@/lib/sanity/client";
+import { allow, MINUTE } from "@/lib/guard";
 
 type PromoDoc = {
   discountType?: string;
@@ -14,6 +15,7 @@ type PromoDoc = {
 // ever returned — "reason" and "source" are for the admin only (see /api/inquiry
 // and the Studio), so they are left out of this query entirely.
 export async function GET(request: Request) {
+  if (!allow(request, "promo", 30, 10 * MINUTE)) return NextResponse.json({ valid: false, reason: "too_many" }, { status: 429 });
   const raw = new URL(request.url).searchParams.get("code") || "";
   const code = raw.trim().toUpperCase().slice(0, 40);
   if (!code) return NextResponse.json({ valid: false, reason: "empty" });
