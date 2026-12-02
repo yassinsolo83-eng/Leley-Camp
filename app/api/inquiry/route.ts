@@ -3,6 +3,7 @@ import { client as readClient, writeClient } from "@/lib/sanity/client";
 import { sessionFromRequest } from "@/lib/auth";
 import { ACTIVE_STATUSES } from "@/lib/booking";
 import { allow, sameOrigin, HOUR } from "@/lib/guard";
+import { supabaseConfigured, insertInquiry, hasActiveInquiry } from "@/lib/supabase";
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -28,8 +29,9 @@ export async function POST(request: Request) {
   // Honeypot: real visitors never see or fill this field.
   if (clip(body.company, 100)) return NextResponse.json({ ok: true });
 
+  // Bookings go to Supabase once its keys are set in Vercel; until then they still go to Sanity.
   const client = writeClient();
-  if (!client) {
+  if (!client && !supabaseConfigured) {
     console.error("SANITY_API_WRITE_TOKEN is not set, so the booking request could not be saved.");
     return NextResponse.json({ error: "not_configured" }, { status: 500 });
   }
@@ -40,11 +42,13 @@ export async function POST(request: Request) {
   // (WhatsApp-fallback) submission, so that path always goes through.
   if (session) {
     try {
-      const hasActive = await readClient.fetch<boolean>(
-        `count(*[_type == "inquiry" && customer._ref == $id && status in $statuses]) > 0`,
-        { id: session.customerId, statuses: ACTIVE_STATUSES },
-        { cache: "no-store" }
-      );
+      const hasActive = supabaseConfigured
+        ? await hasActiveInquiry(session.customerId, ACTIVE_STATUSES)
+        : await readClient.fetch<boolean>(
+            `count(*[_type == "inquiry" && customer._ref == $id && status in $statuses]) > 0`,
+            { id: session.customerId, statuses: ACTIVE_STATUSES },
+            { cache: "no-store" }
+          );
       if (hasActive) return NextResponse.json({ error: "active_booking_exists" }, { status: 409 });
     } catch (error) {
       console.error("Could not check for an existing booking request:", error);
@@ -116,14 +120,41 @@ export async function POST(request: Request) {
 
   let createdId: string;
   try {
-    const created = await client.create(doc);
-    createdId = created._id;
+    if (supabaseConfigured) {
+      createdId = await insertInquiry({
+        ...(session && { customer_id: session.customerId }),
+        name: doc.name,
+        phone: doc.phone,
+        email: doc.email,
+        check_in: doc.checkIn,
+        check_out: doc.checkOut,
+        guests: doc.guests,
+        cabin: doc.cabin,
+        plan: doc.plan,
+        guest_type: doc.guestType,
+        message: doc.message,
+        language: doc.language,
+        ...(hasPlanPrice && { plan_price: planPriceNum, plan_currency: clip(body.planCurrency, 10), plan_unit: clip(body.planUnit, 60) }),
+        ...(promo && {
+          promo_code: promoCodeRaw,
+          promo_discount_type: promo.discountType || "percentage",
+          promo_value: promo.value ?? undefined,
+          promo_currency: promo.currency ?? undefined,
+          promo_perk_description: promo.perkDescription ?? undefined,
+          promo_reason: promo.reason ?? undefined,
+          promo_source: promo.source ?? undefined,
+        }),
+      });
+    } else {
+      const created = await client!.create(doc);
+      createdId = created._id;
+    }
   } catch (error) {
     console.error("Saving the booking request failed:", error);
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
   }
 
-  if (promo) {
+  if (promo && client) {
     // Just a usage counter for the admin to see in the Studio — the code itself
     // stays active until disabled by hand, so this is never allowed to fail the booking.
     client.patch(promo._id).setIfMissing({ timesUsed: 0 }).inc({ timesUsed: 1 }).commit().catch((error) => {
@@ -135,18 +166,19 @@ export async function POST(request: Request) {
   // this request, booking count, last-booking date, and a link to the new request.
   // Never allowed to fail the booking itself. Skipped entirely for a WhatsApp-fallback
   // submission — there's no signed-in customer to attach it to.
-  if (session) {
+  if (session && client) {
     try {
       const setFields: Record<string, string> = { lastBookingAt: doc.submittedAt };
       if (doc.name) setFields.name = doc.name;
       if (doc.phone) setFields.phone = doc.phone;
-      await client
+      let patch = client
         .patch(session.customerId)
         .setIfMissing({ bookingsCount: 0, inquiries: [] })
         .inc({ bookingsCount: 1 })
-        .set(setFields)
-        .append("inquiries", [{ _type: "reference", _ref: createdId, _key: createdId }])
-        .commit();
+        .set(setFields);
+      // The booking list only exists in Sanity while bookings are still saved there.
+      if (!supabaseConfigured) patch = patch.append("inquiries", [{ _type: "reference", _ref: createdId, _key: createdId }]);
+      await patch.commit();
     } catch (error) {
       console.error("Could not update the customer record (the booking itself was saved fine):", error);
     }
