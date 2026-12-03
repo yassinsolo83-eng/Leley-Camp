@@ -113,6 +113,12 @@ export type Review = {
   date?: string;
 };
 
+export type Faq = {
+  _id: string;
+  question?: Localized;
+  answer?: Localized;
+};
+
 export type Offer = {
   _id: string;
   title?: Localized;
@@ -169,6 +175,7 @@ export type PageData = {
   activities: Activity[];
   prices: PricePlan[];
   reviews: Review[];
+  faqs: Faq[];
   updatedAt: string | null;
   offers: Offer[];
 };

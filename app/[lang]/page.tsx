@@ -10,6 +10,7 @@ import RugBand from "@/components/RugBand";
 import IntroWeave from "@/components/IntroWeave";
 import ReviewList from "@/components/ReviewList";
 import CtaBand from "@/components/CtaBand";
+import FaqList from "@/components/FaqList";
 import CountUp from "@/components/CountUp";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
 
@@ -24,7 +25,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ctx = await getContext(lang);
-  const { home, pages, settings: s, dict, reviews } = ctx;
+  const { home, pages, settings: s, dict, reviews, faqs } = ctx;
 
   const heroTitle = tr(home?.hero?.title, lang) || ctx.campName;
   const heroSub = tr(home?.hero?.subtitle, lang);
@@ -151,6 +152,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
       )}
+
+      <FaqList faqs={faqs} lang={lang} title={dict.faqTitle} />
 
       <CtaBand band={home?.ctaBand} lang={lang} dict={dict} waUrl={ctx.waUrl} />
     </>

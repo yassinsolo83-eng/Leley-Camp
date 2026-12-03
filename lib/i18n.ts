@@ -56,6 +56,7 @@ export const DEFAULT_LABELS = {
   previous: "Previous",
   next: "Next",
   ratedByGuests: "Google rating",
+  faqTitle: "Frequently asked questions",
   viewOnMaps: "Open in Google Maps",
   basedOnReviews: "Based on verified Google reviews",
   choosePlan: "Choose this",

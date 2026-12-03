@@ -22,6 +22,7 @@ export const getPageData = cache(async (): Promise<PageData> => {
     activities: data?.activities ?? [],
     prices: data?.prices ?? [],
     reviews: data?.reviews ?? [],
+    faqs: data?.faqs ?? [],
     updatedAt: data?.updatedAt ?? null,
     offers: data?.offers ?? [],
   };

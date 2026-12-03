@@ -734,3 +734,12 @@ body:has(.menu-cartbar) .fab { bottom: 92px; }
 .date-day:hover:not(:disabled) { background: rgba(31, 143, 152, 0.14); }
 .date-day:disabled { opacity: 0.3; cursor: default; }
 .date-day.selected { background: var(--deep); color: var(--sand); font-weight: 700; }
+
+/* FAQ: closed by default, opens on tap. */
+.faq-list { max-width: 820px; border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px; cursor: pointer; list-style: none; font-family: var(--f-display); font-size: 1.15rem; font-weight: 500; color: var(--deep); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--carpet); border-bottom: 2px solid var(--carpet); transform: rotate(45deg); transition: transform 0.2s ease; margin-block-start: -4px; }
+.faq-item[open] summary::after { transform: rotate(-135deg); margin-block-start: 4px; }
+.faq-item p { padding-bottom: 22px; max-width: 62ch; color: var(--ink); }

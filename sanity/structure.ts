@@ -51,6 +51,7 @@ export const structure: StructureResolver = (S) =>
       orderedList(S, "pricePlan", "Prices"),
       orderedList(S, "activity", "Activities"),
       orderedList(S, "review", "Reviews"),
+      orderedList(S, "faq", "FAQ"),
       S.divider(),
       singleton(S, "siteSettings", "Site settings"),
       singleton(S, "interfaceText", "Interface text"),
