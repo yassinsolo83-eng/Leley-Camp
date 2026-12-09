@@ -1,4 +1,5 @@
 import type { Labels, Locale, Localized } from "./sanity/types";
+import { FAQ_TITLE_AR } from "./faqArabic";
 
 export const LOCALES: Locale[] = ["en", "ar"];
 
@@ -153,6 +154,8 @@ export function buildDictionary(labels: Labels | null, lang: Locale): Dictionary
   for (const key of Object.keys(DEFAULT_LABELS) as LabelKey[]) {
     dict[key] = tr(labels?.[key], lang) || DEFAULT_LABELS[key];
   }
+  // Egyptian Arabic fallback for the FAQ heading, used only while "Interface text" has no Arabic for it.
+  if (lang === "ar" && !labels?.faqTitle?.ar?.trim()) dict.faqTitle = FAQ_TITLE_AR;
   return dict;
 }
 
