@@ -46,6 +46,9 @@ export default function SiteFooter({ ctx, nav }: { ctx: PageContext; nav: NavIte
         </ul>
         <VisitorCounter label={dict.visitors} />
       </div>
+      <p className="footer-credit" dir="ltr">
+        Designed by <a href="https://madebykareem.com" {...external}>Kareem Rashad</a>
+      </p>
     </footer>
   );
 }

@@ -442,6 +442,9 @@ a:hover .arrow-icon { transform: translateX(3px); }
 .footer-list { display: flex; flex-direction: column; gap: 8px; }
 .footer-list a:hover { color: var(--sand); text-decoration: underline; text-underline-offset: 4px; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 22px 28px; border-top: 1px solid rgba(239, 228, 210, 0.12); font-size: 0.9rem; }
+.footer-credit { text-align: center; font-size: 0.85rem; padding: 0 20px 22px; color: rgba(239, 228, 210, 0.55); }
+.footer-credit a { color: var(--sand); text-decoration: underline; text-decoration-color: rgba(239, 228, 210, 0.35); text-underline-offset: 4px; transition: text-decoration-color 0.2s; }
+.footer-credit a:hover { text-decoration-color: var(--sand); }
 .footer-legal { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
 .footer-legal a:hover { color: var(--sand); text-decoration: underline; text-underline-offset: 4px; }
 
