@@ -3,8 +3,6 @@
 // As soon as someone types Arabic in the Studio for a question or an answer, the Studio text wins.
 // Entries are matched by the English question (case and punctuation are ignored).
 
-export const FAQ_TITLE_AR = "الأسئلة الشائعة";
-
 type ArabicFaq = { q: string; a: string };
 
 export function normalizeFaqKey(text: string): string {

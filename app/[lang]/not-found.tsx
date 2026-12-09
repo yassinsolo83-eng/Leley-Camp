@@ -1,14 +1,19 @@
-import Link from "next/link";
+"use client";
 
-// Shown inside the site layout (header and footer stay). Kept in English because
-// Next.js doesn't pass the language to this file.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+// Shown inside the site layout (header and footer stay). Next.js doesn't pass the language to this file,
+// so it is read from the address.
 export default function NotFound() {
+  const pathname = usePathname() || "";
+  const isArabic = pathname === "/ar" || pathname.startsWith("/ar/");
   return (
     <section className="not-found">
       <div className="container">
         <p className="display not-found-code">404</p>
-        <p>This page doesn&apos;t exist.</p>
-        <Link className="btn btn-red" href="/">Back to home</Link>
+        <p>{isArabic ? "الصفحة دي مش موجودة." : "This page doesn't exist."}</p>
+        <Link className="btn btn-red" href={isArabic ? "/ar" : "/"}>{isArabic ? "ارجع للرئيسية" : "Back to home"}</Link>
       </div>
     </section>
   );
