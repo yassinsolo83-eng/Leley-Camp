@@ -8,6 +8,7 @@ import { schemaTypes, SINGLETONS } from "./sanity/schemaTypes";
 import { structure } from "./sanity/structure";
 import { loadMenuAction } from "./sanity/components/loadMenuAction";
 import { BookingsTool } from "./sanity/components/BookingsTool";
+import { withPreviousSlug } from "./sanity/components/cabinPublishAction";
 
 export default defineConfig({
   name: "leley-camp",
@@ -27,6 +28,8 @@ export default defineConfig({
     actions: (actions, { schemaType }) =>
       SINGLETONS.includes(schemaType)
         ? [...(schemaType === "menu" ? [loadMenuAction] : []), ...actions.filter(({ action }) => action && ["publish", "discardChanges", "restore"].includes(action))]
-        : actions,
+        : schemaType === "cabin"
+          ? actions.map((a) => (a.action === "publish" ? withPreviousSlug(a) : a))
+          : actions,
   },
 });

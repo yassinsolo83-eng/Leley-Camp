@@ -78,6 +78,7 @@ export type Cabin = {
   _id: string;
   _updatedAt?: string;
   slug?: string;
+  previousSlugs?: string[];
   name?: Localized;
   description?: Localized;
   seoTitle?: Localized;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { LOCALES, isLocale, localePath, tr } from "@/lib/i18n";
 import { STANDARD_AMENITIES } from "@/lib/amenities";
 import { getContext, getPageData, pageMetadata, siteUrl } from "@/lib/data";
@@ -32,7 +32,12 @@ export default async function CabinPage({ params }: PageProps<"/[lang]/cabins/[s
   const ctx = await getContext(lang);
   const { cabins, dict } = ctx;
   const cabin = cabins.find((c) => c.slug === slug);
-  if (!cabin) notFound();
+  if (!cabin) {
+    // An old address of a cabin whose page address was changed: send it to the current page for good.
+    const moved = cabins.find((c) => c.previousSlugs?.includes(slug));
+    if (moved?.slug) permanentRedirect(localePath(lang, `/cabins/${moved.slug}`));
+    notFound();
+  }
 
   const name = tr(cabin.name, lang);
   const tag = tr(cabin.tag, lang);
