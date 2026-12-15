@@ -13,6 +13,7 @@ import SiteFooter from "@/components/SiteFooter";
 import FloatingActions from "@/components/FloatingActions";
 import SocialSidebar from "@/components/SocialSidebar";
 import OfferPromo from "@/components/OfferPromo";
+import SeasonSleigh from "@/components/SeasonSleigh";
 import "../globals.css";
 
 // Fonts are self-hosted by Next at build time (no render-blocking request to Google Fonts).
@@ -80,6 +81,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
           openLabel={MENU_TEXT[lang].nav}
           closeLabel={ctx.dict.close}
         />
+        <SeasonSleigh />
         <SocialSidebar facebookUrl={ctx.settings?.facebookUrl} instagramUrl={ctx.settings?.instagramUrl} />
         {gaId && (
           <>
