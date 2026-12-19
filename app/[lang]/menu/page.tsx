@@ -48,6 +48,10 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
         <h1 className="menu-title display">{menu.title}</h1>
         <p className="menu-place">{menu.place}</p>
         <p className="menu-hint">{menu.hint}</p>
+        <a className="menu-ask" href="#menu-special">
+          <strong>{MENU_TEXT[lang].askTitle}</strong>
+          <span>{MENU_TEXT[lang].askNote}</span>
+        </a>
       </header>
       <MenuBoard lang={lang} groups={menu.groups} currency={menu.currency} whatsappNumber={whatsappNumber} digits={menu.digits} cabins={cabins} />
     </div>

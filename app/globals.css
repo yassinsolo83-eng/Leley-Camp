@@ -722,6 +722,14 @@ body:has(.menu-cartbar) .fab { bottom: 92px; }
 .menu-gate-btn:hover { background: #7E2222; }
 .menu-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.92rem; padding: 10px 12px; border: 1px dashed var(--m-line); border-radius: 12px; }
 .menu-who button { border: 0; background: none; color: var(--m-indigo); text-decoration: underline; cursor: pointer; font: inherit; }
+.menu-ask { display: flex; flex-direction: column; gap: 4px; max-width: 46ch; margin: 18px auto 0; padding: 12px 16px; border: 1.5px dashed var(--m-orange); border-radius: 16px; color: var(--m-ink); text-decoration: none; }
+.menu-ask strong { color: var(--m-orange-dark); font-size: 1rem; line-height: 1.45; }
+.menu-ask span { font-size: 0.86rem; opacity: 0.75; line-height: 1.45; }
+.menu-ask:hover { background: rgba(155, 44, 44, 0.05); }
+.menu-ask:focus-visible { outline: 2px solid var(--m-orange); outline-offset: 2px; }
+.menu-special { padding-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+.menu-special-intro { padding-top: 6px; font-size: 1rem; line-height: 1.6; }
+.menu-avail-note { font-size: 0.85rem; opacity: 0.75; line-height: 1.5; }
 .menu-item.has-img { grid-template-columns: auto 1fr auto auto; }
 .menu-item-img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
 

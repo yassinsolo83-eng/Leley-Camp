@@ -25,6 +25,8 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
   const [cart, setCart] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState("");
+  // Anything the guest wants that isn't on the menu; sent in the same WhatsApp message.
+  const [special, setSpecial] = useState("");
   const [guestName, setGuestName] = useState("");
   const [phone, setPhone] = useState("");
   const [cabin, setCabin] = useState("");
@@ -89,6 +91,8 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = lines.reduce((sum, l) => sum + (l.item.price ?? 0) * l.qty, 0);
   const hasUnpriced = lines.some((l) => l.item.price === null);
+  const specialText = special.trim();
+  const hasRequest = count > 0 || specialText !== "";
 
   const change = (id: string, delta: number) =>
     setCart((c) => {
@@ -109,9 +113,12 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
     });
     const totalLine = `${t.msgTotal}: ${formatNumber(total)} ${t.currency}${hasUnpriced ? ` (${t.msgPlus})` : ""}`;
     const noteLine = notes.trim() ? `\n${t.msgNotes}: ${notes.trim()}` : "";
+    const specialLine = specialText ? `${t.msgSpecial}: ${specialText}` : "";
     const place = where ? `${t.msgWhere}: ${where === "inside" ? t.inside : t.outside}\n` : "";
     const who = `${place}${t.msgName}: ${guestName.trim()}\n${t.msgPhone}: ${phone.trim()}${where === "inside" && cabin.trim() ? `\n${t.msgCabin}: ${cabin.trim()}` : ""}`;
-    return `${t.greeting}\n\n${rows.join("\n")}\n\n${totalLine}${noteLine}\n\n${who}`;
+    const itemsBlock = lines.length > 0 ? `${rows.join("\n")}\n\n${totalLine}` : "";
+    const body = [itemsBlock, specialLine].filter(Boolean).join("\n\n");
+    return `${t.greeting}\n\n${body}${noteLine}\n\n${who}`;
   })();
   const waHref = whatsappLink(whatsappNumber, message);
   const canSend = !gate;
@@ -164,10 +171,10 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
     };
   }, [open]);
 
-  // Closing the sheet when the cart is emptied.
+  // Closing the sheet when the cart is emptied and there's no special request.
   useEffect(() => {
-    if (open && count === 0) setOpen(false);
-  }, [open, count]);
+    if (open && !hasRequest) setOpen(false);
+  }, [open, hasRequest]);
 
   return (
     <>
@@ -226,13 +233,29 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
             </section>
           );
         })}
+        <section id="menu-special" className="menu-section" aria-labelledby="menu-special-title">
+          <div className="menu-card menu-special">
+            <h3 id="menu-special-title" className="menu-card-title">{t.specialTitle}</h3>
+            <p className="menu-special-intro">{t.specialIntro}</p>
+            <label className="menu-notes">
+              <textarea value={special} onChange={(e) => setSpecial(e.target.value)} rows={3} maxLength={300} placeholder={t.specialHint} aria-label={t.specialTitle} />
+            </label>
+            <p className="menu-avail-note">{t.askNote}</p>
+          </div>
+        </section>
       </div>
 
-      {count > 0 && !open && (
+      {hasRequest && !open && (
         <div className="menu-cartbar" role="region" aria-label={t.yourRequest}>
           <div className="menu-cartbar-info">
-            <strong>{t.items(count)}</strong>
-            <span>{formatPrice(total, digits)} {t.currency}{hasUnpriced ? " +" : ""}</span>
+            {count > 0 ? (
+              <>
+                <strong>{t.items(count)}{specialText ? ` + ${t.specialTitle}` : ""}</strong>
+                <span>{formatPrice(total, digits)} {t.currency}{hasUnpriced ? " +" : ""}</span>
+              </>
+            ) : (
+              <strong>{t.specialTitle}</strong>
+            )}
           </div>
           <button type="button" className="menu-cartbar-btn" onClick={() => setOpen(true)}>{t.review}</button>
         </div>
@@ -245,7 +268,7 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
               <h2 className="display">{t.yourRequest}</h2>
               <button ref={closeRef} type="button" className="menu-sheet-close" onClick={() => setOpen(false)} aria-label={t.close}><CloseIcon /></button>
             </div>
-            <ul className="menu-sheet-list">
+            {lines.length > 0 && <ul className="menu-sheet-list">
               {lines.map(({ item, qty }) => (
                 <li key={item.id}>
                   <span className="menu-sheet-name">{name(item)}</span>
@@ -259,26 +282,33 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
                   </div>
                 </li>
               ))}
-            </ul>
+            </ul>}
             <div className="menu-who">
               <span>{t.orderingAs}: <strong>{guestName}</strong>{where === "inside" && cabin ? ` · ${t.msgCabin} ${cabin}` : ""}</span>
               <button type="button" onClick={() => { setOpen(false); setGate(true); }}>{t.changeDetails}</button>
             </div>
             <label className="menu-notes">
+              <span>{t.specialTitle}</span>
+              <textarea value={special} onChange={(e) => setSpecial(e.target.value)} rows={2} maxLength={300} placeholder={t.specialHint} />
+            </label>
+            <label className="menu-notes">
               <span>{t.notes}</span>
               <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={300} placeholder={t.notesHint} />
             </label>
-            <div className="menu-total">
-              <span>{t.total}</span>
-              <strong>{formatPrice(total, digits)} {t.currency}{hasUnpriced ? " +" : ""}</strong>
-            </div>
+            {count > 0 && (
+              <div className="menu-total">
+                <span>{t.total}</span>
+                <strong>{formatPrice(total, digits)} {t.currency}{hasUnpriced ? " +" : ""}</strong>
+              </div>
+            )}
             {hasUnpriced && <p className="menu-total-note">{t.totalNote}</p>}
+            <p className="menu-avail-note">{t.askNote}</p>
             {waHref && (
               <a className="menu-send" href={waHref} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon size={18} color="#fff" /> {t.send}
               </a>
             )}
-            <button type="button" className="menu-clear" onClick={() => { setCart({}); setNotes(""); setOpen(false); }}>{t.clear}</button>
+            <button type="button" className="menu-clear" onClick={() => { setCart({}); setNotes(""); setSpecial(""); setOpen(false); }}>{t.clear}</button>
           </div>
         </div>
       )}

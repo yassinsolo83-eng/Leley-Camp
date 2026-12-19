@@ -219,6 +219,12 @@ export const MENU_TEXT = {
     msgPhone: "Phone",
     orderingAs: "Ordering as",
     changeDetails: "Change",
+    askTitle: "Can't find what you're craving? Ask us and we'll try to get it for you.",
+    askNote: "Some items may run out, we'll confirm on WhatsApp before preparing.",
+    specialTitle: "Special request",
+    specialIntro: "Write anything that isn't on the menu and it goes with your request on WhatsApp.",
+    specialHint: "What would you like?",
+    msgSpecial: "Special request",
   },
   ar: {
     nav: "المنيو",
@@ -268,6 +274,12 @@ export const MENU_TEXT = {
     msgPhone: "التليفون",
     orderingAs: "الطلب باسم",
     changeDetails: "تغيير",
+    askTitle: "مش لاقي اللي نفسك فيه؟ اطلبه وإحنا نشوفهولك",
+    askNote: "بعض الأصناف ممكن تخلص، هنأكدلك على الواتساب قبل التحضير",
+    specialTitle: "طلب خاص",
+    specialIntro: "اكتب أي حاجة مش موجودة في المنيو وهتوصلنا مع طلبك على الواتساب.",
+    specialHint: "عايز إيه؟",
+    msgSpecial: "طلب خاص",
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 
