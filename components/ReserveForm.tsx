@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import { formatNumber, whatsappLink, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/sanity/types";
 import { COUNTRIES, DEFAULT_COUNTRY, splitPhone } from "@/lib/countries";
+import SelectField from "./SelectField";
 import { guestStatusLabel } from "@/lib/booking";
 import { CHOOSE_PLAN_EVENT } from "./PricePlans";
 import { WhatsAppIcon } from "./icons";
 import AvailabilityCalendar from "./AvailabilityCalendar";
 import DateField from "./DateField";
+
+const countryOptions = COUNTRIES.map((c) => ({ value: c.dial, label: `${c.dial} ${c.name}` }));
 
 type BlockedRange = { from?: string; to?: string };
 type Option = { value: string; label: string; slug?: string; priceEgyptian?: number; priceForeigner?: number; currency?: string; unit?: string; guestsIncluded?: number; blockedDates?: BlockedRange[] };
@@ -462,16 +465,11 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
           <div className={cls("phone")}>
             <label htmlFor="r-phone">{dict.formPhone}</label>
             <div className="phone-field" dir="ltr">
-              <select
-                aria-label={dict.formPhoneCountry} value={fields.phoneCountry}
-                onChange={(e) => setFields((f) => ({ ...f, phoneCountry: e.target.value }))}
-              >
-                {COUNTRIES.map((c) => (
-                  <option key={c.iso} value={c.dial}>
-                    {c.dial} {c.name}
-                  </option>
-                ))}
-              </select>
+              <SelectField
+                className="phone-select" ariaLabel={dict.formPhoneCountry} value={fields.phoneCountry}
+                options={countryOptions}
+                onChange={(v) => setFields((f) => ({ ...f, phoneCountry: v }))}
+              />
               <input id="r-phone" type="tel" dir="ltr" autoComplete="tel" inputMode="numeric" value={fields.phone} onChange={set("phone")} required maxLength={14} />
             </div>
           </div>
@@ -505,10 +503,11 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
           {cabins.length > 0 && (
             <div className={cls("cabin")}>
               <label htmlFor="r-cabin">{dict.formCabin}</label>
-              <select id="r-cabin" value={fields.cabin} onChange={set("cabin")}>
-                <option value="">{dict.formAnyCabin}</option>
-                {cabins.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
+              <SelectField
+                id="r-cabin" value={fields.cabin}
+                options={[{ value: "", label: dict.formAnyCabin }, ...cabins.map((c) => ({ value: c.value, label: c.label }))]}
+                onChange={(v) => { setFields((f) => ({ ...f, cabin: v })); setInvalid((list) => list.filter((k) => k !== "cabin")); }}
+              />
             </div>
           )}
           {fields.cabin && (
@@ -529,18 +528,20 @@ export default function ReserveForm({ cabins, plans, offers = [], whatsappNumber
           {plans.length > 0 && (
             <div className={cls("plan", true)}>
               <label htmlFor="r-plan">{dict.formPlan}</label>
-              <select id="r-plan" value={fields.plan} onChange={(e) => applyPlan(e.target.value)}>
-                <option value="">{dict.formNoPlan}</option>
-                {plans.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-              </select>
+              <SelectField
+                id="r-plan" value={fields.plan}
+                options={[{ value: "", label: dict.formNoPlan }, ...plans.map((p) => ({ value: p.value, label: p.label }))]}
+                onChange={applyPlan}
+              />
             </div>
           )}
           <div className={cls("guestType", true)}>
             <label htmlFor="r-guest-type">{dict.formGuestType}</label>
-            <select id="r-guest-type" value={fields.guestType} onChange={(e) => setFields((f) => ({ ...f, guestType: e.target.value as GuestType }))}>
-              <option value="egyptian">{dict.guestEgyptian}</option>
-              <option value="foreigner">{dict.guestForeigner}</option>
-            </select>
+            <SelectField
+              id="r-guest-type" value={fields.guestType}
+              options={[{ value: "egyptian", label: dict.guestEgyptian }, { value: "foreigner", label: dict.guestForeigner }]}
+              onChange={(v) => setFields((f) => ({ ...f, guestType: v as GuestType }))}
+            />
           </div>
           <div className={cls("promoCode", true)}>
             <label htmlFor="r-promo">{dict.formPromoCode}</label>

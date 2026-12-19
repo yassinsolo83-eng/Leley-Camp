@@ -6,6 +6,7 @@ import { formatNumber, whatsappLink } from "@/lib/i18n";
 import { MENU_TEXT, formatPrice, formatPriceText, type MenuDigits, type MenuViewGroup, type MenuViewItem } from "@/lib/menu";
 import type { Locale } from "@/lib/sanity/types";
 import { CloseIcon, PencilIcon, WhatsAppIcon } from "./icons";
+import SelectField from "./SelectField";
 
 const ART = {
   pizza: { src: "/menu/pizza.webp", w: 420, h: 278 },
@@ -75,6 +76,7 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
   };
   const [active, setActive] = useState(groups[0]?.id ?? "");
   const chipsRef = useRef<HTMLDivElement>(null);
+  const groupsRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const name = (i: { name: string }) => i.name;
@@ -137,19 +139,18 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
     };
   }, []);
 
-  // Highlight the chip of the section currently on screen.
-  useEffect(() => {
-    const sections = groups.map((g) => document.getElementById(g.id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-170px 0px -60% 0px" },
-    );
-    sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, [groups]);
+  // One section is shown at a time: tapping a chip shows that section's items.
+  // If the guest had scrolled down, bring the section's start back up under the chip bar.
+  const showGroup = (id: string) => {
+    setActive(id);
+    const el = groupsRef.current;
+    const bar = chipsRef.current?.parentElement;
+    if (!el || !bar) return;
+    const barBottom = bar.getBoundingClientRect().bottom;
+    if (el.getBoundingClientRect().top < barBottom) {
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - barBottom - 4, behavior: "smooth" });
+    }
+  };
 
   // Keep the active chip visible inside the chip bar (without scrolling the page).
   useEffect(() => {
@@ -179,22 +180,27 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
   return (
     <>
       <div className="menu-chips-wrap">
-        <div className="menu-chips" ref={chipsRef} role="navigation" aria-label={t.chips}>
+        <div className="menu-chips" ref={chipsRef} role="tablist" aria-label={t.chips}>
           {groups.map((g) => (
-            <a key={g.id} href={`#${g.id}`} data-chip={g.id} className={`menu-chip${active === g.id ? " active" : ""}`} aria-current={active === g.id ? "true" : undefined}>
+            <button
+              key={g.id} type="button" role="tab" id={`${g.id}-tab`} data-chip={g.id}
+              className={`menu-chip${active === g.id ? " active" : ""}`}
+              aria-selected={active === g.id} aria-controls={g.id}
+              onClick={() => showGroup(g.id)}
+            >
               {g.title}
-            </a>
+            </button>
           ))}
         </div>
       </div>
 
-      <div className="container menu-groups">
-        {groups.map((g) => {
+      <div className="container menu-groups" ref={groupsRef}>
+        {groups.filter((g) => g.id === active).map((g) => {
           const art = g.art ? ART[g.art] : null;
           const note = g.note;
           const kicker = g.kicker;
           return (
-            <section key={g.id} id={g.id} className="menu-section" aria-labelledby={`${g.id}-title`}>
+            <section key={g.id} id={g.id} className="menu-section" role="tabpanel" aria-labelledby={`${g.id}-tab`}>
               {kicker && <h2 className="menu-kicker display">{kicker}</h2>}
               <div className={`menu-card${art ? " has-art" : ""}`}>
                 <h3 id={`${g.id}-title`} className="menu-card-title">{g.title}</h3>
@@ -339,10 +345,11 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
               <label className="menu-notes">
                 <span>{t.cabinNumber}</span>
                 {cabins.length > 0 ? (
-                  <select value={cabin} onChange={(e) => { setCabin(e.target.value); setCabinMissing(false); }} aria-invalid={cabinMissing}>
-                    <option value="">{t.cabinHint}</option>
-                    {cabins.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <SelectField
+                    className="menu-select" value={cabin} invalid={cabinMissing}
+                    options={[{ value: "", label: t.cabinHint }, ...cabins.map((c) => ({ value: c, label: c }))]}
+                    onChange={(v) => { setCabin(v); setCabinMissing(false); }}
+                  />
                 ) : (
                   <input type="text" value={cabin} onChange={(e) => { setCabin(e.target.value); setCabinMissing(false); }} maxLength={20} aria-invalid={cabinMissing} />
                 )}
