@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatNumber, whatsappLink } from "@/lib/i18n";
 import { MENU_TEXT, formatPrice, formatPriceText, type MenuDigits, type MenuViewGroup, type MenuViewItem } from "@/lib/menu";
 import type { Locale } from "@/lib/sanity/types";
-import { CloseIcon, WhatsAppIcon } from "./icons";
+import { CloseIcon, PencilIcon, WhatsAppIcon } from "./icons";
 
 const ART = {
   pizza: { src: "/menu/pizza.webp", w: 420, h: 278 },
@@ -235,7 +235,7 @@ export default function MenuBoard({ lang, groups, currency, whatsappNumber, digi
         })}
         <section id="menu-special" className="menu-section" aria-labelledby="menu-special-title">
           <div className="menu-card menu-special">
-            <h3 id="menu-special-title" className="menu-card-title">{t.specialTitle}</h3>
+            <h3 id="menu-special-title" className="menu-card-title menu-special-title"><PencilIcon /> {t.specialTitle}</h3>
             <p className="menu-special-intro">{t.specialIntro}</p>
             <label className="menu-notes">
               <textarea value={special} onChange={(e) => setSpecial(e.target.value)} rows={3} maxLength={300} placeholder={t.specialHint} aria-label={t.specialTitle} />

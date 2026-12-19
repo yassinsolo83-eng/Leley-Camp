@@ -4,6 +4,7 @@ import { isLocale } from "@/lib/i18n";
 import { getContext, getPageData, pageMetadata } from "@/lib/data";
 import { MENU_TEXT, resolveMenu } from "@/lib/menu";
 import MenuBoard from "@/components/MenuBoard";
+import { ArrowDownIcon } from "@/components/icons";
 
 export const revalidate = 60;
 
@@ -48,10 +49,11 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
         <h1 className="menu-title display">{menu.title}</h1>
         <p className="menu-place">{menu.place}</p>
         <p className="menu-hint">{menu.hint}</p>
-        <a className="menu-ask" href="#menu-special">
+        <div className="menu-ask">
           <strong>{MENU_TEXT[lang].askTitle}</strong>
           <span>{MENU_TEXT[lang].askNote}</span>
-        </a>
+          <span className="menu-ask-arrow"><ArrowDownIcon /></span>
+        </div>
       </header>
       <MenuBoard lang={lang} groups={menu.groups} currency={menu.currency} whatsappNumber={whatsappNumber} digits={menu.digits} cabins={cabins} />
     </div>
