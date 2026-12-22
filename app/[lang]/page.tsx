@@ -50,9 +50,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     image: imageUrl(home?.hero?.image) || `${base}${FALLBACK.hero}`,
     address: { "@type": "PostalAddress", addressLocality: "Nuweiba", addressRegion: "South Sinai", addressCountry: "EG" },
     geo: { "@type": "GeoCoordinates", latitude: "29.0985206", longitude: "34.6797058" },
-    aggregateRating: s?.rating && s?.reviewCount
-      ? { "@type": "AggregateRating", ratingValue: String(s.rating), reviewCount: String(s.reviewCount) }
-      : undefined,
     sameAs: [s?.facebookUrl, s?.instagramUrl, s?.bookingUrl].filter(Boolean),
   };
 
