@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { isLocale, localePath, tr } from "@/lib/i18n";
+import { buildDictionary, isLocale, localePath, tr } from "@/lib/i18n";
 import { getContext, getPageData, pageMetadata, visibleOffers } from "@/lib/data";
 import { offerDates } from "@/lib/offers";
 import { imagePosition, imageUrl } from "@/lib/sanity/image";
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/offers">) 
   if (!isLocale(lang)) return {};
   const { pages, labels, settings } = await getPageData();
   if (!settings?.offersEnabled) return {};
-  return pageMetadata(lang, "/offers", pages?.offers, tr(labels?.navOffers, lang) || "Offers");
+  return pageMetadata(lang, "/offers", pages?.offers, buildDictionary(labels, lang).navOffers);
 }
 
 export default async function OffersPage({ params }: PageProps<"/[lang]/offers">) {

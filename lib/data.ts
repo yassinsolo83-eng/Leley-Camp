@@ -5,6 +5,7 @@ import type { PageData } from "./sanity/types";
 import type { Metadata } from "next";
 import { buildDictionary, localePath, tr, whatsappLink } from "./i18n";
 import { imageUrl } from "./sanity/image";
+import { seoDescription, seoTitle } from "./seo";
 import type { Locale, PageHeader } from "./sanity/types";
 
 export const getPageData = cache(async (): Promise<PageData> => {
@@ -63,9 +64,10 @@ export async function pageMetadata(lang: Locale, path: string, header?: PageHead
   const base = siteUrl(settings?.siteUrl);
   const name = settings?.campName || FALLBACK.name;
   const pageTitle = tr(header?.title, lang) || fallbackTitle;
-  const title = tr(header?.seoTitle, lang) || (pageTitle ? `${pageTitle} | ${name}` : tr(settings?.metaTitle, lang) || name);
+  const title = tr(header?.seoTitle, lang) || (pageTitle ? seoTitle(lang, pageTitle, name) : tr(settings?.metaTitle, lang) || name);
   const description =
     tr(header?.seoDescription, lang) ||
+    seoDescription(lang, path) ||
     tr(header?.intro, lang) ||
     tr(settings?.metaDescription, lang) ||
     tr(home?.hero?.subtitle, lang) ||

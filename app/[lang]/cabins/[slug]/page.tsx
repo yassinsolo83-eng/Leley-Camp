@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { LOCALES, isLocale, localePath, tr } from "@/lib/i18n";
 import { STANDARD_AMENITIES } from "@/lib/amenities";
 import { getContext, getPageData, pageMetadata, siteUrl } from "@/lib/data";
+import { cabinDescription } from "@/lib/seo";
 import { imagePosition, imageUrl } from "@/lib/sanity/image";
 import Backdrop from "@/components/Backdrop";
 import CabinCard from "@/components/CabinCard";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cabins/[sl
   const { cabins } = await getPageData();
   const cabin = cabins.find((c) => c.slug === slug);
   if (!cabin) return {};
-  return pageMetadata(lang, `/cabins/${slug}`, { title: cabin.name, intro: cabin.description, image: cabin.image, seoTitle: cabin.seoTitle, seoDescription: cabin.seoDescription });
+  return pageMetadata(lang, `/cabins/${slug}`, { title: cabin.name, image: cabin.image, seoTitle: cabin.seoTitle, seoDescription: { ...cabin.seoDescription, [lang]: tr(cabin.seoDescription, lang) || cabinDescription(lang, tr(cabin.name, lang), tr(cabin.description, lang)) } });
 }
 
 export default async function CabinPage({ params }: PageProps<"/[lang]/cabins/[slug]">) {
