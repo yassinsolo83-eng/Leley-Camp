@@ -1,0 +1,60 @@
+name: IndexNow Leley Camp updates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'public/**'
+      - 'sanity/**'
+      - 'sanity.config.*'
+      - 'next.config.*'
+      - 'proxy.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/indexnow*'
+      - '.github/workflows/indexnow.yml'
+  schedule:
+    - cron: '27 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Submit all currently published sitemap URLs'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  statuses: read
+concurrency:
+  group: indexnow-leley-camp
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test sitemap parser and URL selection
+        run: node --test scripts/indexnow.test.mjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state
+          key: indexnow-leley-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-leley-v1-
+      - name: Notify IndexNow after successful production deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.before || '' }}
+          INDEXNOW_FORCE: ${{ inputs.force || false }}
+        run: node scripts/indexnow.mjs
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state
+          key: indexnow-leley-v1-${{ github.run_id }}-${{ github.run_attempt }}
