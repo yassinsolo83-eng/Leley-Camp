@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { createSessionToken, verifyLoginToken, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
 import { client as readClient, writeClient } from "@/lib/sanity/client";
@@ -31,7 +32,8 @@ export async function GET(request: Request) {
     );
 
     if (!customer) {
-      const created = await client.create({ _type: "customer", email: data.email, tier: "new", bookingsCount: 0 });
+      // A dot in the ID keeps the document private in a public dataset.
+      const created = await client.create({ _id: `customer.${randomUUID()}`, _type: "customer", email: data.email, tier: "new", bookingsCount: 0 });
       customer = { _id: created._id };
     }
 

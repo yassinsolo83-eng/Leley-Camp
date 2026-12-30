@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { client as readClient, writeClient } from "@/lib/sanity/client";
 import { sessionFromRequest } from "@/lib/auth";
@@ -146,7 +147,8 @@ export async function POST(request: Request) {
         }),
       });
     } else {
-      const created = await client!.create(doc);
+      // A dot in the ID keeps the document private in a public dataset.
+      const created = await client!.create({ ...doc, _id: `inquiry.${randomUUID()}` });
       createdId = created._id;
     }
   } catch (error) {
