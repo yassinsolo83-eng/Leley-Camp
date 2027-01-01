@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, localePath, tr } from "@/lib/i18n";
 import { FALLBACK, getContext, pageMetadata, siteUrl } from "@/lib/data";
+import { ALTERNATE_NAMES } from "@/lib/seo";
 import { imagePosition, imageUrl } from "@/lib/sanity/image";
 import Backdrop from "@/components/Backdrop";
 import SectionHeading from "@/components/SectionHeading";
@@ -44,6 +45,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
     name: ctx.campName,
+    alternateName: ALTERNATE_NAMES,
     description: tr(s?.metaDescription, lang) || heroSub,
     url: `${base}/${lang}`,
     telephone: s?.whatsappNumber ? `+${s.whatsappNumber}` : undefined,

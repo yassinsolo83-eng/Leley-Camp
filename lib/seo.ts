@@ -9,6 +9,9 @@ const PLACE: Record<Locale, { city: string; brand: (name: string) => string }> =
   ar: { city: "نويبع", brand: (name) => `${name === "Leley Camp" ? "لي لي كامب" : name}، نويبع` },
 };
 
+/** Arabic spellings people search for. Only in the structured data, never shown on the page. */
+export const ALTERNATE_NAMES = ["لي لي كامب", "ليلي كامب"];
+
 const DESCRIPTIONS: Record<string, Record<Locale, string>> = {
   "/cabins": {
     en: "Cabins and rooms at Leley Camp in Nuweiba, South Sinai, right on the Red Sea. See every cabin and book your stay on WhatsApp.",
