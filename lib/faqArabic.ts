@@ -27,7 +27,7 @@ const ENTRIES: Record<string, ArabicFaq> = {
     a: "الدخول الساعة 12 الضهر، والخروج الساعة 11 الصبح.",
   },
   "How do I get to Leley Camp?": {
-    q: "أوصل ليلي كامب إزاي؟",
+    q: "أوصل لي لي كامب إزاي؟",
     a: "فيه مواصلات من القاهرة ومن دهب. ومن شرم الشيخ بنوفرلك عربية خاصة.",
   },
   "Is breakfast available at the camp?": {
